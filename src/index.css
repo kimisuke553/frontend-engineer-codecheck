@@ -1,16 +1,21 @@
 /* アプリ全体で使う色やサイズ（デザイントークン） */
 :root {
-  --color-primary: #1f5fa8;
+  --color-primary: #0f172a;
   --color-on-primary: #ffffff;
-  --color-text: #1f2328;
-  --color-text-muted: #5b636e;
-  --color-background: #f4f6f8;
+  --color-text: #0f172a;
+  --color-text-muted: #64748b;
+  --color-background: #f8fafc;
   --color-surface: #ffffff;
-  --color-surface-hover: #eef3f9;
-  --color-border: #d0d7de;
+  --color-surface-hover: #f1f5f9;
+  --color-border: #e2e8f0;
+  --color-grid: #f1f5f9;
+  --color-reference-line: #94a3b8;
   --color-error: #c62828;
-  --color-focus: #f2b600;
-  --content-max-width: 1080px;
+  --color-focus: #2563eb;
+  --header-height: 56px;
+  --radius-card: 12px;
+  --shadow-card:
+    0 1px 2px rgb(15 23 42 / 0.04), 0 4px 12px rgb(15 23 42 / 0.04);
 
   color: var(--color-text);
   background-color: var(--color-background);
@@ -38,6 +43,22 @@ body {
 }
 
 h1,
+h2,
+h3,
 p {
   margin: 0;
+}
+
+button {
+  font: inherit;
+}
+
+/* 画面には出さず、スクリーンリーダーには読み上げさせる */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
