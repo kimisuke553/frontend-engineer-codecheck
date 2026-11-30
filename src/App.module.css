@@ -1,4 +1,4 @@
-/* ヘッダー → 都道府県 →（次のステップで）グラフ と、縦 1 列に並べる */
+/* ヘッダー → 都道府県 → グラフ と、縦 1 列に並べる */
 .layout {
   display: flex;
   flex-direction: column;
@@ -15,6 +15,14 @@
   padding: 0 1rem 1rem;
   border-bottom: 1px solid var(--color-border);
   background-color: var(--color-background);
+}
+
+.content {
+  padding: 1rem;
+}
+
+.message {
+  font-size: 0.875rem;
 }
 
 .error {

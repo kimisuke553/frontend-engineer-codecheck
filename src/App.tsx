@@ -1,15 +1,22 @@
 import { useState } from 'react'
 import styles from './App.module.css'
 import { Header } from './components/Header/Header'
+import { PopulationChart } from './components/PopulationChart/PopulationChart'
 import { PrefectureCheckboxList } from './components/PrefectureCheckboxList/PrefectureCheckboxList'
+import { DEFAULT_POPULATION_TYPE } from './constants/populationTypes'
+import { usePopulationCache } from './hooks/usePopulationCache'
 import { usePrefectures } from './hooks/usePrefectures'
 import type { PrefectureSelection } from './types/selection'
+import { buildChartData, seriesKey } from './utils/buildChartData'
 import { pickColor } from './utils/pickColor'
 
 function App() {
   const prefecturesState = usePrefectures()
+  const { entries, load } = usePopulationCache()
   // 選択中の都道府県と、その色。選んだときに色を決めて、外すまで同じ色を使い続ける
   const [selections, setSelections] = useState<PrefectureSelection[]>([])
+  // 人口の種類の切り替えは次のステップで作る。今は総人口で固定する
+  const populationType = DEFAULT_POPULATION_TYPE
 
   const handleToggle = (prefCode: number, checked: boolean) => {
     if (checked) {
@@ -21,12 +28,49 @@ function App() {
               { prefCode, color: pickColor(prev.map(({ color }) => color)) },
             ],
       )
+      load(prefCode)
     } else {
       setSelections((prev) =>
         prev.filter((selection) => selection.prefCode !== prefCode),
       )
     }
   }
+
+  // 一覧の並び順（都道府県コード順）でグラフの系列をそろえる
+  const prefectures =
+    prefecturesState.status === 'success' ? prefecturesState.prefectures : []
+  const selectedPrefectures = prefectures.flatMap((prefecture) => {
+    const selection = selections.find(
+      ({ prefCode }) => prefCode === prefecture.prefCode,
+    )
+    return selection ? [{ ...prefecture, color: selection.color }] : []
+  })
+
+  const loaded = selectedPrefectures.flatMap((prefecture) => {
+    const entry = entries[prefecture.prefCode]
+    return entry?.status === 'success'
+      ? [{ prefecture, composition: entry.composition }]
+      : []
+  })
+  const isLoading = selectedPrefectures.some(
+    ({ prefCode }) => entries[prefCode]?.status === 'loading',
+  )
+  const failedPrefectures = selectedPrefectures.filter(
+    ({ prefCode }) => entries[prefCode]?.status === 'error',
+  )
+
+  const chartData = buildChartData(
+    loaded.map(({ prefecture, composition }) => ({
+      prefCode: prefecture.prefCode,
+      composition,
+    })),
+    populationType,
+  )
+  const chartLines = loaded.map(({ prefecture }) => ({
+    dataKey: seriesKey(prefecture.prefCode),
+    name: prefecture.prefName,
+    color: prefecture.color,
+  }))
 
   return (
     <div className={styles.layout}>
@@ -49,6 +93,27 @@ function App() {
             />
           )}
         </section>
+
+        <div className={styles.content}>
+          <PopulationChart
+            populationType={populationType}
+            data={chartData}
+            lines={chartLines}
+            boundaryYear={loaded[0]?.composition.boundaryYear}
+          >
+            {isLoading && (
+              <p role="status" className={styles.message}>
+                人口データを読み込み中です…
+              </p>
+            )}
+            {failedPrefectures.length > 0 && (
+              <p role="alert" className={`${styles.message} ${styles.error}`}>
+                {failedPrefectures.map(({ prefName }) => prefName).join('、')}
+                の人口データを取得できませんでした。チェックを入れ直すと再取得します。
+              </p>
+            )}
+          </PopulationChart>
+        </div>
       </main>
     </div>
   )
