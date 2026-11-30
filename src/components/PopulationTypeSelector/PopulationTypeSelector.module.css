@@ -1,0 +1,65 @@
+.fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+/* 灰色の入れ物の中に、選択中の 1 つだけが濃く浮かぶセグメントコントロール */
+.options {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background-color: var(--color-surface-hover);
+}
+
+.option {
+  position: relative;
+  flex: 1;
+}
+
+/* ラジオボタン本体は見えなくするが、キーボード操作と読み上げのために残す */
+.radio {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.labelText {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2rem;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.option:hover .labelText {
+  color: var(--color-text);
+}
+
+.radio:checked + .labelText {
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: 600;
+}
+
+.radio:focus-visible + .labelText {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (min-width: 900px) {
+  .labelText {
+    padding: 0 0.75rem;
+  }
+}
