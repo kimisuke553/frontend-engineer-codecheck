@@ -2,8 +2,12 @@ import { useState } from 'react'
 import styles from './App.module.css'
 import { Header } from './components/Header/Header'
 import { PopulationChart } from './components/PopulationChart/PopulationChart'
+import { PopulationTypeSelector } from './components/PopulationTypeSelector/PopulationTypeSelector'
 import { PrefectureCheckboxList } from './components/PrefectureCheckboxList/PrefectureCheckboxList'
-import { DEFAULT_POPULATION_TYPE } from './constants/populationTypes'
+import {
+  DEFAULT_POPULATION_TYPE,
+  type PopulationType,
+} from './constants/populationTypes'
 import { usePopulationCache } from './hooks/usePopulationCache'
 import { usePrefectures } from './hooks/usePrefectures'
 import type { PrefectureSelection } from './types/selection'
@@ -15,8 +19,9 @@ function App() {
   const { entries, load } = usePopulationCache()
   // 選択中の都道府県と、その色。選んだときに色を決めて、外すまで同じ色を使い続ける
   const [selections, setSelections] = useState<PrefectureSelection[]>([])
-  // 人口の種類の切り替えは次のステップで作る。今は総人口で固定する
-  const populationType = DEFAULT_POPULATION_TYPE
+  const [populationType, setPopulationType] = useState<PopulationType>(
+    DEFAULT_POPULATION_TYPE,
+  )
 
   const handleToggle = (prefCode: number, checked: boolean) => {
     if (checked) {
@@ -100,6 +105,12 @@ function App() {
             data={chartData}
             lines={chartLines}
             boundaryYear={loaded[0]?.composition.boundaryYear}
+            toolbar={
+              <PopulationTypeSelector
+                value={populationType}
+                onChange={setPopulationType}
+              />
+            }
           >
             {isLoading && (
               <p role="status" className={styles.message}>

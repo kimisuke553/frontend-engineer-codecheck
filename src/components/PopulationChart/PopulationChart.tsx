@@ -28,6 +28,8 @@ type Props = {
   lines: readonly ChartLine[]
   /** 実績値と推計値の区切りの年。指定すると縦線を引く */
   boundaryYear?: number
+  /** カードの右上に置く操作（人口の種類の切り替えなど） */
+  toolbar?: ReactNode
   /** 見出しとグラフの間に出すお知らせ（読み込み中・エラーなど） */
   children?: ReactNode
 }
@@ -45,6 +47,7 @@ export function PopulationChart({
   data,
   lines,
   boundaryYear,
+  toolbar,
   children,
 }: Props) {
   const titleId = useId()
@@ -64,6 +67,7 @@ export function PopulationChart({
             </p>
           )}
         </div>
+        {toolbar}
       </div>
 
       {children}
