@@ -1,4 +1,3 @@
-/* グラフ全体を包む白いカード。縦に「見出し → お知らせ → グラフ → 注記」と並べる */
 .card {
   display: flex;
   flex-direction: column;
@@ -30,7 +29,6 @@
 }
 
 .chart {
-  /* ResponsiveContainer は親の大きさに合わせるため、親で高さを決める */
   height: 320px;
 }
 
@@ -52,6 +50,14 @@
 
 @media (min-width: 900px) {
   .card {
+    height: 100%;
     padding: 1.25rem 1.5rem;
+  }
+
+  .chart,
+  .empty {
+    flex: 1;
+    min-height: 0;
+    height: auto;
   }
 }
