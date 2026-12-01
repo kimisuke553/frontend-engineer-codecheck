@@ -10,7 +10,7 @@ describe('Header', () => {
     expect(
       screen.getByRole('heading', {
         level: 1,
-        name: '都道府県別 人口推移',
+        name: '都道府県別 人口推移グラフ',
       }),
     ).toBeInTheDocument()
   })
