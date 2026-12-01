@@ -41,6 +41,10 @@ function App() {
     }
   }
 
+  const handleClearAll = () => {
+    setSelections([])
+  }
+
   // 一覧の並び順（都道府県コード順）でグラフの系列をそろえる
   const prefectures =
     prefecturesState.status === 'success' ? prefecturesState.prefectures : []
@@ -79,7 +83,7 @@ function App() {
 
   return (
     <div className={styles.layout}>
-      <Header />
+      <Header selectedCount={selections.length} onClearAll={handleClearAll} />
       <main className={styles.main}>
         <section className={styles.sidebar} aria-label="都道府県の選択">
           {prefecturesState.status === 'loading' && (

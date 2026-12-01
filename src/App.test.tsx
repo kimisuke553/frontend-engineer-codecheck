@@ -105,4 +105,20 @@ describe('App', () => {
       '東京都の人口データを取得できませんでした',
     )
   })
+
+  it('「すべて解除」を押すと、すべてのチェックが外れて選択数が 0 に戻る', async () => {
+    const user = userEvent.setup()
+    mockFetch()
+    render(<App />)
+
+    await user.click(await screen.findByRole('checkbox', { name: '北海道' }))
+    await user.click(screen.getByRole('checkbox', { name: '東京都' }))
+    expect(screen.getByText('2件選択中')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'すべて解除' }))
+
+    expect(screen.getByRole('checkbox', { name: '北海道' })).not.toBeChecked()
+    expect(screen.getByRole('checkbox', { name: '東京都' })).not.toBeChecked()
+    expect(screen.getByText('0件選択中')).toBeInTheDocument()
+  })
 })
