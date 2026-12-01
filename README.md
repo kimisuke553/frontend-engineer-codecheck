@@ -1,73 +1,125 @@
-# React + TypeScript + Vite
+# 都道府県別 人口推移グラフ
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+都道府県を選択すると、その都道府県の人口推移を折れ線グラフで表示する SPA です。
+株式会社ゆめみの [フロントエンドコーディング試験](https://github.com/yumemi-inc/frontend-engineer-codecheck) の課題として作成しました。
 
-Currently, two official plugins are available:
+- デプロイ先: <https://frontend-engineer-codecheck-chi.vercel.app/>
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## 機能
 
-## React Compiler
+- 都道府県一覧を API から取得し、地方ごとにまとめたチェックボックス（ピル型のチップ）を動的に生成
+- 地方タブ（北海道・東北／関東／中部／近畿／中国・四国／九州・沖縄）による絞り込み
+- チェックを入れた都道府県の人口構成データを取得し、折れ線グラフで表示（X 軸: 年、Y 軸: 人口数）
+- チップの色とグラフの線の色を連動
+- 「総人口」「年少人口」「生産年齢人口」「老年人口」の切り替え
+- 実績値と推計値の境目を点線とラベルで表示
+- 選択数の表示と「すべて解除」
+- PC では 1 画面に収まる 2 カラム、スマートフォンでは縦 1 列のレスポンシブデザイン
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## デザインの意図
 
-## Expanding the ESLint configuration
+「都道府県を選ぶ → グラフで比べる」を、なるべく少ない操作と視線の移動で繰り返せることを目標にしました。
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- **1 画面で見渡せる 2 カラム**: PC では画面の高さ（`100dvh`）に収め、ページ全体はスクロールしません。左で都道府県を選び直しながら、右のグラフの変化をそのまま確かめられます。47 件の一覧は左のパネルの中だけでスクロールし、地方タブはパネルの上に残します。
+- **地方ごとのまとまり**: 47 件が一列に並ぶと探しにくいため、地方ごとに見出しを付けて、地図を思い浮かべながら探せるようにしました。都道府県コードは北から順に振られているので、コードの範囲で地方を決めています。スマートフォンでは一覧の高さに上限を付け、地方タブで絞り込めるようにして、グラフまですぐにたどり着けるようにしました。
+- **チップと線の色の連動**: 選んだチップの枠・背景・ドットを、グラフの線と同じ色にしました。凡例を探さなくても、チップを見ればどの線がどの都道府県か分かります。色は選んだときに「まだ使われていない色」を割り当てて保存するため、途中の都道府県を外しても、ほかの線の色は変わりません。
+- **見分けやすい 8 色**: 色を計算で作ると似た色が混ざるため、白い背景の上で読みやすい 8 色を選びました。色覚の違いがあっても隣り合う色を見分けやすいかを、ツールで確かめています。色だけに頼らないよう、凡例とツールチップには都道府県名を出しています。
+- **切り替えをグラフのカードに入れる**: 人口の種類の切り替えを、グラフの見出しの横（セグメントコントロール）に置きました。「いま何を表示しているか」とグラフが 1 か所にまとまり、縦の場所も節約できます。
+- **データが主役の控えめな装飾**: 白を基調にし、グリッドは薄い横線だけ、軸の線は消して文字も灰色にしました。目立つ色はグラフの線と選んだチップだけにして、見てほしいところに目が行くようにしています。推計値との境目は、破線・ラベル・注記の 3 つで伝えています。
+- **見た目と中身を分ける**: チップやセグメントコントロールは見た目を作り込んでいますが、中身は本物のチェックボックスとラジオボタンです。キーボード操作や読み上げソフトへの伝わり方を損なわずに、見た目を変えています。
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## 技術スタック
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+| 用途                       | 採用技術                     |
+| -------------------------- | ---------------------------- |
+| フレームワーク             | React 19 / TypeScript / Vite |
+| グラフ                     | Recharts                     |
+| スタイル                   | CSS Modules                  |
+| リンター / フォーマッター  | ESLint / Prettier            |
+| テスト                     | Vitest / Testing Library     |
+| API プロキシ・ホスティング | Vercel（Vercel Functions）   |
+| CI                         | GitHub Actions               |
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## 技術選定の理由
+
+- **React**: 都道府県のチップ一覧・人口の種類の切り替え・グラフという独立した部品を組み合わせる画面なので、コンポーネント単位で分けて作れる React が合うと考えました。採用例や情報が多く、実務で広く使われている点も理由です。
+- **Vite（Next.js ではなく）**: 画面は 1 ページだけで、SSR やルーティングは不要です。API キーを隠すためのサーバー処理も Vercel Functions の 2 本で足りるため、SPA のまま簡潔に作れる Vite を選びました。
+- **TypeScript**: API のレスポンスの形を型にしておくと、打ち間違いや使い方の誤りを実行前に見つけられるためです。
+- **Recharts**: グラフを React のコンポーネントとして JSX で組み立てられ、レスポンシブ対応・ツールチップ・凡例が最初から使えるためです。
+- **CSS Modules**: 追加のライブラリなしで、コンポーネントごとにクラス名の衝突を防げるためです。
+- **Vitest / Testing Library**: Vite と設定を共有できること、ユーザーと同じ見え方（要素の役割）で画面をテストできることが理由です。
+- **Vercel**: API キーを付与するサーバー処理を置けること、PR ごとに確認用のプレビュー環境が自動で作られることが理由です。
+
+## セットアップ
+
+Node.js 22 以上が必要です。
+
+```bash
+npm install
+cp .env.example .env.local   # API_KEY に試験用の API キーを設定する
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+## npm scripts
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+| コマンド                          | 内容                                       |
+| --------------------------------- | ------------------------------------------ |
+| `npm run dev`                     | 開発サーバーを起動                         |
+| `npm run build`                   | 型チェックと本番ビルド                     |
+| `npm run lint`                    | ESLint によるチェック                      |
+| `npm run format` / `format:check` | Prettier による整形 / 整形済みかのチェック |
+| `npm run typecheck`               | TypeScript の型チェック                    |
+| `npm test` / `test:watch`         | テストを実行 / 変更を監視して実行          |
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## API キーの扱い
+
+API キーをブラウザに渡さないため、ブラウザは自分のサーバーの `/api/*` だけを呼び、キーはサーバー側（本番は Vercel Functions、開発は Vite の proxy）で付与しています。
+キーは環境変数 `API_KEY` で渡し、リポジトリには含めていません。
+
+## ディレクトリ構成
+
+```text
+api/                         Vercel Functions（API キーを付与して中継するプロキシ）
+src/
+  api/client.ts              ブラウザから /api/* を呼ぶ関数
+  components/                見た目の部品（状態を持たず、props だけで描画する）
+    Header/
+    PrefectureCheckboxList/
+    PopulationTypeSelector/
+    PopulationChart/
+  hooks/                     データ取得と状態管理
+    usePrefectures.ts        都道府県一覧の取得
+    usePopulationCache.ts    人口データの取得とキャッシュ
+  utils/                     React に依存しない純粋な関数（テストしやすい）
+    buildChartData.ts        API のデータをグラフ用の行データに変換
+    groupByRegion.ts         都道府県を地方ごとに分ける
+    pickColor.ts             選んだ都道府県に、空いている色を割り当てる
+  constants/                 人口の種類・地方の区分・グラフの色
+  types/
+  App.tsx                    状態をまとめ、各コンポーネントに配る
 ```
+
+## 設計で意識したこと
+
+- **コンポーネントの責務分割**: 部品（`components/`）は props を受け取って描画するだけにし、データ取得は hooks、データの変換は utils に分けました。
+- **選択状態を 1 か所にまとめる**: 選択中の都道府県と色は App の state（`selections`）だけが持ち、チップ・グラフの線・選択数はすべてそこから作っています。「すべて解除」も、この state を空にするだけで全体がそろって変わります。
+- **不要な再取得をしない**: 一度取得した都道府県のデータはキャッシュし、チェックを入れ直しても API を呼びません。取得に失敗したものは、チェックを入れ直すと再取得します。
+- **データ取得のきっかけ**: 人口データの取得は `useEffect` ではなく、チェックを入れたときのイベントハンドラーから行っています。
+- **アクセシビリティ**: チップとセグメントコントロールの中身は本物のチェックボックスとラジオボタンで、`fieldset` / `legend` でグループ化しています。地方タブは `aria-pressed` で選択中かどうかを伝えます。
+
+## テスト
+
+- `api/*.test.ts`: プロキシが API キーを付けて中継すること、不正な入力やキー未設定を弾くこと
+- `src/api`・`src/utils`: API クライアント、グラフ用データ変換、地方の分け方、色の割り当ての単体テスト
+- `src/components`: 各コンポーネントの表示と操作
+- `src/App.test.tsx`: fetch をモックした結合テスト（一覧表示 → 選択 → 取得 → エラー表示 → すべて解除）
+
+## 開発の進め方
+
+- 機能や設定のまとまりごとにブランチと PR を分け、コミットメッセージは [Conventional Commits](https://www.conventionalcommits.org/ja/) の形式にそろえました。
+- PR ごとに GitHub Actions で lint・整形チェック・型チェック・テスト・ビルドを実行し、Vercel のプレビュー環境で動作を確かめてからマージしました。
+- AI の利用: Claude Code に参考実装を作ってもらい、それをもとに、提出用のリポジトリを一から自分の手で組み直しました。コードは自分で入力し、各ステップで設計の理由を理解してからコミットしています。
+
+## 出典
+
+人口データは、試験用 API を通じて RESAS（地域経済分析システム）のデータを利用しています。
