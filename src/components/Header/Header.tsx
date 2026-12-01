@@ -8,7 +8,7 @@ type Props = {
 export function Header({ selectedCount, onClearAll }: Props) {
   return (
     <header className={styles.header}>
-      <h1 className={styles.title}>都道府県別 人口推移</h1>
+      <h1 className={styles.title}>都道府県別 人口推移グラフ</h1>
       <div className={styles.actions}>
         <span className={styles.badge}>{selectedCount}件選択中</span>
         <button
